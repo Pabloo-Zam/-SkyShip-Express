@@ -1,5 +1,3 @@
-import { Link } from "react-router-dom";
-
 function Portada() {
   return (
     <section className="portada">
@@ -10,15 +8,6 @@ function Portada() {
           Registra tus solicitudes, consulta tus envíos y administra información
           logística desde una sola plataforma.
         </p>
-
-        <div className="portada-botones">
-          <Link to="/registro" className="boton-principal">
-            Crear cuenta
-          </Link>
-          <Link to="/login" className="boton-secundario">
-            Iniciar sesión
-          </Link>
-        </div>
       </div>
     </section>
   );

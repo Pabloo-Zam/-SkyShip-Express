@@ -1,37 +1,53 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import useAuth from "../../hooks/useAuth";
 
 function BarraNavegacion() {
   const { usuario, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const cerrarSesion = () => {
+    logout();
+    navigate("/");
+  };
 
   return (
     <header className="barra-navegacion">
       <div className="contenedor barra-contenido">
-        <Link to="/" className="logo">
+        <Link to="/inicio" className="logo">
           SkyShip Express
         </Link>
 
         <nav className="navegacion">
-          <Link to="/">Inicio</Link>
-
-          {!usuario && <Link to="/login">Login</Link>}
+          {!usuario && <Link to="/">Login</Link>}
           {!usuario && <Link to="/registro">Registro</Link>}
 
           {usuario && usuario.rol === "cliente" && (
             <>
+              <Link to="/inicio">Inicio</Link>
               <Link to="/mis-envios">Mis envíos</Link>
               <Link to="/nuevo-envio">Nuevo envío</Link>
+              <button
+                type="button"
+                className="enlace-nav-boton"
+                onClick={cerrarSesion}
+              >
+                Cerrar sesión
+              </button>
             </>
           )}
 
           {usuario && usuario.rol === "admin" && (
-            <Link to="/admin">Panel admin</Link>
-          )}
-
-          {usuario && (
-            <button className="boton-salir" onClick={logout}>
-              Salir
-            </button>
+            <>
+              <Link to="/admin">Panel admin</Link>
+              <Link to="/inicio">Vista pública</Link>
+              <button
+                type="button"
+                className="enlace-nav-boton"
+                onClick={cerrarSesion}
+              >
+                Cerrar sesión
+              </button>
+            </>
           )}
         </nav>
       </div>

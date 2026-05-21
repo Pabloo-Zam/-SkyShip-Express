@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const conexion = require("./config/db");
+const authRoutes = require("./routes/authRoutes");
 
 const app = express();
 
@@ -11,10 +12,13 @@ app.get("/", (req, res) => {
   res.json({ mensaje: "API de SkyShip Express funcionando correctamente" });
 });
 
+app.use("/api/auth", authRoutes);
+
 app.get("/usuarios", (req, res) => {
   const sql = `
     SELECT id, nombre_completo, correo, telefono, direccion, rol, fecha_creacion
     FROM usuarios
+    ORDER BY id ASC
   `;
 
   conexion.query(sql, (error, resultados) => {
@@ -33,6 +37,7 @@ app.get("/contactos", (req, res) => {
   const sql = `
     SELECT id, nombre_completo, correo, telefono, mensaje, fecha_creacion
     FROM contactos
+    ORDER BY id ASC
   `;
 
   conexion.query(sql, (error, resultados) => {
@@ -52,6 +57,7 @@ app.get("/envios", (req, res) => {
     SELECT 
       e.id,
       e.codigo_guia,
+      e.usuario_id,
       u.nombre_completo,
       e.destino,
       e.descripcion,
@@ -60,6 +66,7 @@ app.get("/envios", (req, res) => {
       e.fecha_creacion
     FROM envios e
     INNER JOIN usuarios u ON e.usuario_id = u.id
+    ORDER BY e.id ASC
   `;
 
   conexion.query(sql, (error, resultados) => {
@@ -71,6 +78,104 @@ app.get("/envios", (req, res) => {
     }
 
     res.json(resultados);
+  });
+});
+
+app.put("/usuarios/:id", (req, res) => {
+  const { id } = req.params;
+  const { nombre_completo, correo, telefono, direccion } = req.body;
+
+  const sql = `
+    UPDATE usuarios
+    SET nombre_completo = ?, correo = ?, telefono = ?, direccion = ?
+    WHERE id = ?
+  `;
+
+  conexion.query(
+    sql,
+    [nombre_completo, correo, telefono, direccion, id],
+    (error, resultado) => {
+      if (error) {
+        return res.status(500).json({
+          mensaje: "Error al actualizar usuario",
+          error: error.message,
+        });
+      }
+
+      res.json({
+        mensaje: "Usuario actualizado correctamente",
+        resultado,
+      });
+    }
+  );
+});
+
+app.put("/envios/:id", (req, res) => {
+  const { id } = req.params;
+  const { destino, descripcion, estado, costo_estimado } = req.body;
+
+  const sql = `
+    UPDATE envios
+    SET destino = ?, descripcion = ?, estado = ?, costo_estimado = ?
+    WHERE id = ?
+  `;
+
+  conexion.query(
+    sql,
+    [destino, descripcion, estado, costo_estimado, id],
+    (error, resultado) => {
+      if (error) {
+        return res.status(500).json({
+          mensaje: "Error al actualizar envío",
+          error: error.message,
+        });
+      }
+
+      res.json({
+        mensaje: "Envío actualizado correctamente",
+        resultado,
+      });
+    }
+  );
+});
+
+app.delete("/usuarios/:id", (req, res) => {
+  const { id } = req.params;
+
+  const sql = "DELETE FROM usuarios WHERE id = ?";
+
+  conexion.query(sql, [id], (error, resultado) => {
+    if (error) {
+      return res.status(500).json({
+        mensaje: "Error al eliminar usuario",
+        error: error.message,
+      });
+    }
+
+    res.json({
+      mensaje: "Usuario eliminado correctamente",
+      resultado,
+    });
+  });
+});
+
+app.delete("/envios/:id", (req, res) => {
+  const { id } = req.params;
+
+  const sql = "DELETE FROM envios WHERE id = ?";
+
+  conexion.query(sql, [id], (error, resultado) => {
+    if (error) {
+      return res.status(500).json({
+        mensaje: "Error al eliminar envío",
+        error: error.message,
+      });
+    }
+
+    res.json({
+      mensaje: "Envío eliminado correctamente",
+      resultado,
+    });
   });
 });
 

@@ -1,14 +1,59 @@
-.pagina-auth {
-  padding: 4rem 0;
+.pantalla-login {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #0f172a, #1d4ed8);
+  padding: 2rem;
+}
+
+.contenedor-login {
+  width: 100%;
+  max-width: 500px;
+}
+
+.tarjeta-login {
+  background-color: white;
+  padding: 2.5rem;
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+
+.tarjeta-login h1 {
+  text-align: center;
+  margin-bottom: 0.5rem;
+  color: #0f172a;
+}
+
+.tarjeta-login h2 {
+  text-align: center;
+  margin-bottom: 0.75rem;
+  color: #1f2937;
+}
+
+.texto-login {
+  text-align: center;
+  color: #475569;
+  margin-bottom: 1.5rem;
 }
 
 .formulario-auth {
-  max-width: 500px;
-  margin-top: 2rem;
   display: grid;
   gap: 1rem;
-  background-color: white;
-  padding: 2rem;
-  border-radius: 14px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+.mensaje-error {
+  color: #dc2626;
+  font-size: 0.95rem;
+}
+
+.texto-registro-login {
+  text-align: center;
+  font-size: 0.95rem;
+  color: #475569;
+}
+
+.enlace-login {
+  color: #2563eb;
+  font-weight: 600;
 }

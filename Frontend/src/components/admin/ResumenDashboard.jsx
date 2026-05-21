@@ -1,19 +1,29 @@
-function ResumenDashboard() {
+function ResumenDashboard({ usuarios = [], envios = [] }) {
+  const totalUsuarios = usuarios.length;
+  const totalEnvios = envios.length;
+  const enviosPendientes = envios.filter((e) => e.estado === "pendiente").length;
+  const regiones = [...new Set(envios.map((e) => e.destino))].length;
+
   return (
     <div className="grid-admin">
       <div className="tarjeta-admin">
-        <h3>Envíos del mes</h3>
-        <p>124</p>
+        <h3>Envíos registrados</h3>
+        <p>{totalEnvios}</p>
       </div>
 
       <div className="tarjeta-admin">
         <h3>Usuarios registrados</h3>
-        <p>58</p>
+        <p>{totalUsuarios}</p>
       </div>
 
       <div className="tarjeta-admin">
         <h3>Regiones activas</h3>
-        <p>7</p>
+        <p>{regiones}</p>
+      </div>
+
+      <div className="tarjeta-admin">
+        <h3>Envíos pendientes</h3>
+        <p>{enviosPendientes}</p>
       </div>
     </div>
   );

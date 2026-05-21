@@ -1,19 +1,19 @@
-import BarraNavegacion from "../components/layout/BarraNavegacion";
-import PiePagina from "../components/layout/PiePagina";
 import FormularioRegistro from "../components/auth/FormularioRegistro";
 
 function Registro() {
   return (
-    <>
-      <BarraNavegacion />
-      <main className="pagina-auth">
-        <div className="contenedor">
-          <h1>Registro de usuario</h1>
+    <main className="pantalla-login">
+      <div className="contenedor-login">
+        <div className="tarjeta-login">
+          <h1>SkyShip Express</h1>
+          <h2>Registro</h2>
+          <p className="texto-login">
+            Completa tus datos para crear una cuenta.
+          </p>
           <FormularioRegistro />
         </div>
-      </main>
-      <PiePagina />
-    </>
+      </div>
+    </main>
   );
 }
 

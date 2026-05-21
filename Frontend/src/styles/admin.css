@@ -18,33 +18,77 @@
   padding: 1.5rem;
   border-radius: 14px;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  overflow-x: auto;
+}
+
+.tabla-admin h2 {
+  margin-bottom: 1rem;
 }
 
 .tabla-admin table {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 1rem;
+  min-width: 900px;
 }
 
 .tabla-admin th,
 .tabla-admin td {
-  border-bottom: 1px solid #e5e7eb;
-  padding: 0.75rem;
+  padding: 0.9rem 0.75rem;
   text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+  vertical-align: middle;
 }
 
-.grid-admin-formularios {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  margin-top: 2rem;
+.tabla-admin th {
+  color: #0f172a;
+  font-weight: 700;
 }
 
-.formulario-admin {
-  background-color: white;
-  padding: 1.5rem;
-  border-radius: 14px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-  display: grid;
-  gap: 1rem;
+.tabla-admin td {
+  color: #1f2937;
+}
+
+.tabla-admin input,
+.tabla-admin select,
+.tabla-admin textarea {
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.acciones-inline {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.acciones-inline button {
+  min-width: 95px;
+}
+
+.boton-eliminar {
+  background-color: #dc2626;
+  color: white;
+  border: none;
+  padding: 0.7rem 1rem;
+  border-radius: 10px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.boton-eliminar:hover {
+  background-color: #b91c1c;
+}
+
+@media (max-width: 768px) {
+  .grid-admin {
+    grid-template-columns: 1fr;
+  }
+
+  .tabla-admin {
+    padding: 1rem;
+  }
 }

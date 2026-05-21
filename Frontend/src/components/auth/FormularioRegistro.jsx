@@ -1,6 +1,10 @@
 import { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { registrarUsuario } from "../../services/authService";
 
 function FormularioRegistro() {
+  const navigate = useNavigate();
+
   const [formulario, setFormulario] = useState({
     nombre: "",
     correo: "",
@@ -9,6 +13,8 @@ function FormularioRegistro() {
     password: "",
   });
 
+  const [error, setError] = useState("");
+
   const manejarCambio = (e) => {
     setFormulario({
       ...formulario,
@@ -16,9 +22,17 @@ function FormularioRegistro() {
     });
   };
 
-  const manejarSubmit = (e) => {
+  const manejarSubmit = async (e) => {
     e.preventDefault();
-    alert("Registro simulado. Luego se conectará al backend.");
+    setError("");
+
+    try {
+      await registrarUsuario(formulario);
+      alert("Usuario registrado correctamente");
+      navigate("/");
+    } catch (err) {
+      setError(err.response?.data?.mensaje || "Error al registrar usuario");
+    }
   };
 
   return (
@@ -31,7 +45,6 @@ function FormularioRegistro() {
         onChange={manejarCambio}
         required
       />
-
       <input
         type="email"
         name="correo"
@@ -40,7 +53,6 @@ function FormularioRegistro() {
         onChange={manejarCambio}
         required
       />
-
       <input
         type="text"
         name="telefono"
@@ -49,7 +61,6 @@ function FormularioRegistro() {
         onChange={manejarCambio}
         required
       />
-
       <input
         type="text"
         name="direccion"
@@ -58,7 +69,6 @@ function FormularioRegistro() {
         onChange={manejarCambio}
         required
       />
-
       <input
         type="password"
         name="password"
@@ -68,9 +78,18 @@ function FormularioRegistro() {
         required
       />
 
+      {error && <p className="mensaje-error">{error}</p>}
+
       <button type="submit" className="boton-principal">
         Registrarse
       </button>
+
+      <p className="texto-registro-login">
+        ¿Ya tienes cuenta?{" "}
+        <Link to="/" className="enlace-login">
+          Inicia sesión aquí
+        </Link>
+      </p>
     </form>
   );
 }

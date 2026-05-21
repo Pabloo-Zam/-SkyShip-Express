@@ -175,3 +175,12 @@ select {
   padding: 1.5rem 0;
   margin-top: 2rem;
 }
+
+.enlace-nav-boton {
+  background: none;
+  border: none;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+}

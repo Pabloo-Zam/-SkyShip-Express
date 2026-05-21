@@ -1,17 +1,15 @@
 import { Navigate } from "react-router-dom";
+import useAuth from "../../hooks/useAuth";
 
 function RutaProtegida({ children, soloAdmin = false }) {
-  const usuarioDemo = {
-    nombre: "Cliente Demo",
-    rol: "cliente",
-  };
+  const { usuario } = useAuth();
 
-  if (!usuarioDemo) {
-    return <Navigate to="/login" replace />;
+  if (!usuario) {
+    return <Navigate to="/" replace />;
   }
 
-  if (soloAdmin && usuarioDemo.rol !== "admin") {
-    return <Navigate to="/" replace />;
+  if (soloAdmin && usuario.rol !== "admin") {
+    return <Navigate to="/inicio" replace />;
   }
 
   return children;

@@ -1,18 +1,13 @@
-export async function loginUsuario(datos) {
-  return Promise.resolve({
-    exito: true,
-    usuario: {
-      nombre: datos.correo === "admin@skyship.com" ? "Administrador" : "Cliente Demo",
-      correo: datos.correo,
-      rol: datos.correo === "admin@skyship.com" ? "admin" : "cliente",
-    },
-  });
-}
+import axios from "axios";
+
+const API_URL = "http://localhost:4000/api/auth";
 
 export async function registrarUsuario(datos) {
-  return Promise.resolve({
-    exito: true,
-    mensaje: "Usuario registrado correctamente",
-    datos,
-  });
+  const response = await axios.post(`${API_URL}/register`, datos);
+  return response.data;
+}
+
+export async function loginUsuario(datos) {
+  const response = await axios.post(`${API_URL}/login`, datos);
+  return response.data;
 }
