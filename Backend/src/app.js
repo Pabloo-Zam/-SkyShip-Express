@@ -179,4 +179,69 @@ app.delete("/envios/:id", (req, res) => {
   });
 });
 
+app.get("/envios/usuario/:usuarioId", (req, res) => {
+  const { usuarioId } = req.params;
+
+  const sql = `
+    SELECT 
+      id,
+      codigo_guia,
+      destino,
+      fecha_creacion,
+      estado,
+      costo_estimado
+    FROM envios
+    WHERE usuario_id = ?
+    ORDER BY fecha_creacion DESC
+  `;
+
+  conexion.query(sql, [usuarioId], (error, resultados) => {
+    if (error) {
+      return res.status(500).json({
+        mensaje: "Error al obtener envíos del usuario",
+        error: error.message,
+      });
+    }
+
+    res.json(resultados);
+  });
+});
+
+app.post("/envios", (req, res) => {
+  const { usuario_id, destino, descripcion, costo_estimado } = req.body;
+
+  if (!usuario_id || !destino || !descripcion || !costo_estimado) {
+    return res.status(400).json({
+      mensaje: "Todos los campos son obligatorios",
+    });
+  }
+
+  const codigo_guia = `SKY-${Date.now()}`;
+  const estado = "pendiente";
+
+  const sql = `
+    INSERT INTO envios (codigo_guia, usuario_id, destino, descripcion, estado, costo_estimado)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `;
+
+  conexion.query(
+    sql,
+    [codigo_guia, usuario_id, destino, descripcion, estado, costo_estimado],
+    (error, resultado) => {
+      if (error) {
+        return res.status(500).json({
+          mensaje: "Error al crear envío",
+          error: error.message,
+        });
+      }
+
+      res.status(201).json({
+        mensaje: "Envío creado correctamente",
+        id: resultado.insertId,
+        codigo_guia,
+      });
+    }
+  );
+});
+
 module.exports = app;

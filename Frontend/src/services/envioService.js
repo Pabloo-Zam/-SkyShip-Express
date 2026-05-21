@@ -1,26 +1,13 @@
-export async function obtenerEnvios() {
-  return Promise.resolve([
-    {
-      codigoGuia: "SKY-001",
-      destino: "Guatemala",
-      fecha: "2026-05-01",
-      estado: "En tránsito",
-      costo: 75,
-    },
-    {
-      codigoGuia: "SKY-002",
-      destino: "Quetzaltenango",
-      fecha: "2026-05-03",
-      estado: "Entregado",
-      costo: 95,
-    },
-  ]);
+import axios from "axios";
+
+const API_URL = "http://localhost:4000";
+
+export async function obtenerEnviosPorUsuario(usuarioId) {
+  const response = await axios.get(`${API_URL}/envios/usuario/${usuarioId}`);
+  return response.data;
 }
 
 export async function crearEnvio(datos) {
-  return Promise.resolve({
-    exito: true,
-    mensaje: "Envío creado correctamente",
-    datos,
-  });
+  const response = await axios.post(`${API_URL}/envios`, datos);
+  return response.data;
 }

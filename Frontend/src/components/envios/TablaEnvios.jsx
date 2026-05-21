@@ -1,32 +1,35 @@
-const enviosDemo = [
-  {
-    codigoGuia: "SKY-001",
-    destino: "Guatemala",
-    fecha: "2026-05-01",
-    estado: "En tránsito",
-    costo: 75,
-  },
-  {
-    codigoGuia: "SKY-002",
-    destino: "Quetzaltenango",
-    fecha: "2026-05-03",
-    estado: "Entregado",
-    costo: 95,
-  },
-];
-
-function TablaEnvios() {
+function TablaEnvios({ envios = [] }) {
   return (
-    <div className="lista-envios">
-      {enviosDemo.map((envio) => (
-        <div className="tarjeta-envio" key={envio.codigoGuia}>
-          <h3>{envio.codigoGuia}</h3>
-          <p><strong>Destino:</strong> {envio.destino}</p>
-          <p><strong>Fecha:</strong> {envio.fecha}</p>
-          <p><strong>Estado:</strong> {envio.estado}</p>
-          <p><strong>Costo:</strong> Q{envio.costo}</p>
-        </div>
-      ))}
+    <div className="tabla-admin">
+      <h2>Mis envíos</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Código de guía</th>
+            <th>Destino</th>
+            <th>Fecha de creación</th>
+            <th>Estado</th>
+            <th>Costo estimado</th>
+          </tr>
+        </thead>
+        <tbody>
+          {envios.length > 0 ? (
+            envios.map((envio) => (
+              <tr key={envio.id}>
+                <td>{envio.codigo_guia}</td>
+                <td>{envio.destino}</td>
+                <td>{new Date(envio.fecha_creacion).toLocaleDateString()}</td>
+                <td>{envio.estado}</td>
+                <td>Q{Number(envio.costo_estimado).toFixed(2)}</td>
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td colSpan="5">No tienes envíos registrados.</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
     </div>
   );
 }
