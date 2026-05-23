@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import GraficasDashboard from "../components/admin/GraficasDashboard";
 import BarraNavegacion from "../components/layout/BarraNavegacion";
 import PiePagina from "../components/layout/PiePagina";
 import ResumenDashboard from "../components/admin/ResumenDashboard";
+
 import TablaUsuarios from "../components/admin/TablaUsuarios";
 import TablaEnviosAdmin from "../components/admin/TablaEnviosAdmin";
 import {
@@ -16,6 +18,10 @@ import {
 function DashboardAdmin() {
   const [usuarios, setUsuarios] = useState([]);
   const [envios, setEnvios] = useState([]);
+  const [modalAbierto, setModalAbierto] = useState(false);
+  const [modalTipo, setModalTipo] = useState("exito");
+  const [modalTitulo, setModalTitulo] = useState("");
+  const [modalMensaje, setModalMensaje] = useState("");
 
   const cargarDatos = async () => {
     try {
@@ -28,6 +34,7 @@ function DashboardAdmin() {
       console.error("Error al cargar datos del panel admin:", error);
       setUsuarios([]);
       setEnvios([]);
+      abrirModal("error", "Error", "No se pudieron cargar los datos del panel administrativo.");
     }
   };
 
@@ -35,23 +42,36 @@ function DashboardAdmin() {
     cargarDatos();
   }, []);
 
+  const abrirModal = (tipo, titulo, mensaje) => {
+    setModalTipo(tipo);
+    setModalTitulo(titulo);
+    setModalMensaje(mensaje);
+    setModalAbierto(true);
+  };
+
+  const cerrarModal = () => {
+    setModalAbierto(false);
+    setModalTitulo("");
+    setModalMensaje("");
+  };
+
   const guardarUsuario = async (id, datos) => {
     try {
       await actualizarUsuario(id, datos);
-      alert("Usuario actualizado correctamente");
+      abrirModal("exito", "Éxito", "Usuario actualizado correctamente.");
       cargarDatos();
     } catch (error) {
-      alert("Error al actualizar usuario");
+      abrirModal("error", "Error", "Error al actualizar usuario.");
     }
   };
 
   const guardarEnvio = async (id, datos) => {
     try {
       await actualizarEnvio(id, datos);
-      alert("Envío actualizado correctamente");
+      abrirModal("exito", "Éxito", "Envío actualizado correctamente.");
       cargarDatos();
     } catch (error) {
-      alert("Error al actualizar envío");
+      abrirModal("error", "Error", "Error al actualizar envío.");
     }
   };
 
@@ -61,10 +81,10 @@ function DashboardAdmin() {
 
     try {
       await eliminarUsuario(id);
-      alert("Usuario eliminado correctamente");
+      abrirModal("exito", "Éxito", "Usuario eliminado correctamente.");
       cargarDatos();
     } catch (error) {
-      alert("Error al eliminar usuario");
+      abrirModal("error", "Error", "Error al eliminar usuario.");
     }
   };
 
@@ -74,22 +94,35 @@ function DashboardAdmin() {
 
     try {
       await eliminarEnvio(id);
-      alert("Envío eliminado correctamente");
+      abrirModal("exito", "Éxito", "Envío eliminado correctamente.");
       cargarDatos();
     } catch (error) {
-      alert("Error al eliminar envío");
+      abrirModal("error", "Error", "Error al eliminar envío.");
     }
   };
 
   return (
     <>
       <BarraNavegacion />
+
+      {modalAbierto && (
+        <div className="modal-overlay">
+          <div className={`modal-mensaje ${modalTipo}`}>
+            <h3>{modalTitulo}</h3>
+            <p>{modalMensaje}</p>
+            <button type="button" className="boton-principal" onClick={cerrarModal}>
+              Aceptar
+            </button>
+          </div>
+        </div>
+      )}
+
       <main className="seccion">
         <div className="contenedor">
           <h1>Panel administrativo</h1>
 
           <ResumenDashboard usuarios={usuarios} envios={envios} />
-
+          <GraficasDashboard envios={envios} />
           <TablaUsuarios
             usuarios={usuarios}
             onActualizar={guardarUsuario}

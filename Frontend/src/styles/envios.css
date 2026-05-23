@@ -31,3 +31,31 @@
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
   transform: translateX(4px);
 }
+
+.message-box {
+  margin-bottom: 1rem;
+  padding: 1rem 1.2rem;
+  border-radius: 12px;
+  border: 1px solid;
+}
+
+.message-box strong {
+  display: block;
+  margin-bottom: 0.25rem;
+}
+
+.message-box p {
+  margin: 0;
+}
+
+.message-box.exito {
+  background-color: #ecfdf5;
+  border-color: #86efac;
+  color: #166534;
+}
+
+.message-box.error {
+  background-color: #fef2f2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}

@@ -14,6 +14,7 @@ function FormularioEnvio() {
   });
 
   const [error, setError] = useState("");
+  const [mensajeExito, setMensajeExito] = useState("");
 
   const manejarCambio = (e) => {
     setFormulario({
@@ -25,6 +26,7 @@ function FormularioEnvio() {
   const manejarSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    setMensajeExito("");
 
     try {
       await crearEnvio({
@@ -34,47 +36,70 @@ function FormularioEnvio() {
         costo_estimado: formulario.costo_estimado,
       });
 
-      alert("Envío creado correctamente");
-      navigate("/mis-envios");
+      setMensajeExito("Se registró el envío exitosamente.");
+
+      setFormulario({
+        destino: "",
+        descripcion: "",
+        costo_estimado: "",
+      });
+
+      setTimeout(() => {
+        navigate("/mis-envios");
+      }, 1800);
     } catch (err) {
       setError(err.response?.data?.mensaje || "Error al crear envío");
     }
   };
 
   return (
-    <form className="formulario-envio" onSubmit={manejarSubmit}>
-      <input
-        type="text"
-        name="destino"
-        placeholder="Destino"
-        value={formulario.destino}
-        onChange={manejarCambio}
-        required
-      />
+    <>
+      {mensajeExito && (
+        <div className="message-box exito">
+          <strong>Éxito</strong>
+          <p>{mensajeExito}</p>
+        </div>
+      )}
 
-      <textarea
-        name="descripcion"
-        placeholder="Descripción del envío"
-        value={formulario.descripcion}
-        onChange={manejarCambio}
-        required
-      />
+      {error && (
+        <div className="message-box error">
+          <strong>Error</strong>
+          <p>{error}</p>
+        </div>
+      )}
 
-      <input
-        type="number"
-        name="costo_estimado"
-        placeholder="Costo estimado"
-        value={formulario.costo_estimado}
-        onChange={manejarCambio}
-        required
-      />
+      <form className="formulario-envio" onSubmit={manejarSubmit}>
+        <input
+          type="text"
+          name="destino"
+          placeholder="Destino"
+          value={formulario.destino}
+          onChange={manejarCambio}
+          required
+        />
 
-      {error && <p className="mensaje-error">{error}</p>}
+        <textarea
+          name="descripcion"
+          placeholder="Descripción del envío"
+          value={formulario.descripcion}
+          onChange={manejarCambio}
+          required
+        />
 
-      <button type="submit" className="boton-principal">
-        Registrar envío
-      </button>
-    </form>
+        <input
+          type="number"
+          name="costo_estimado"
+          placeholder="Costo estimado"
+          value={formulario.costo_estimado}
+          onChange={manejarCambio}
+          required
+        />
+
+        <button type="submit" className="boton-principal">
+          Registrar envío
+        </button>
+      </form>
+    </>
   );
 }
 
