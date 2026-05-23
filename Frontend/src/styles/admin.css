@@ -1,59 +1,73 @@
 .grid-admin {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5rem;
   margin: 2rem 0;
 }
 
 .tarjeta-admin {
   background-color: white;
-  padding: 1.5rem;
-  border-radius: 14px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  padding: 1.8rem;
+  border-radius: 20px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  border: 1px solid #F3F4F6;
+  border-left: 4px solid #14B8A6;
 }
 
 .tabla-admin {
   margin-top: 2rem;
   background-color: white;
-  padding: 1.5rem;
-  border-radius: 14px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  padding: 2rem;
+  border-radius: 20px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+  border: 1px solid #F3F4F6;
   overflow-x: auto;
 }
 
 .tabla-admin h2 {
-  margin-bottom: 1rem;
+  margin-bottom: 1.5rem;
+  color: #111827;
+  font-weight: 800;
 }
 
 .tabla-admin table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   min-width: 900px;
 }
 
 .tabla-admin th,
 .tabla-admin td {
-  padding: 0.9rem 0.75rem;
+  padding: 1rem 1.2rem;
   text-align: left;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid #F3F4F6;
   vertical-align: middle;
 }
 
 .tabla-admin th {
-  color: #0f172a;
+  color: #4B5563;
   font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background-color: #F9FAFB;
 }
 
+.tabla-admin th:first-child { border-top-left-radius: 10px; border-bottom-left-radius: 10px; }
+.tabla-admin th:last-child { border-top-right-radius: 10px; border-bottom-right-radius: 10px; }
+
 .tabla-admin td {
-  color: #1f2937;
+  color: #1F2937;
+  font-size: 0.95rem;
 }
 
 .tabla-admin input,
 .tabla-admin select,
 .tabla-admin textarea {
   width: 100%;
-  padding: 0.6rem;
-  border: 1px solid #cbd5e1;
+  padding: 0.7rem 1rem;
+  border: 2px solid #E5E7EB;
   border-radius: 8px;
   font: inherit;
 }
@@ -66,28 +80,31 @@
 }
 
 .acciones-inline button {
-  min-width: 95px;
+  min-width: 100px;
+  font-size: 0.85rem;
+  padding: 0.6rem 1rem;
 }
 
 .boton-eliminar {
-  background-color: #dc2626;
-  color: white;
-  border: none;
-  padding: 0.7rem 1rem;
-  border-radius: 10px;
+  background-color: #FEF2F2;
+  color: #991B1B;
+  border: 1px solid #FCA5A5;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
   cursor: pointer;
-  font: inherit;
+  font-weight: 700;
+  transition: all 0.2s;
 }
 
 .boton-eliminar:hover {
-  background-color: #b91c1c;
+  background-color: #DC2626;
+  color: white;
 }
 
 @media (max-width: 768px) {
   .grid-admin {
     grid-template-columns: 1fr;
   }
-
   .tabla-admin {
     padding: 1rem;
   }

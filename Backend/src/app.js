@@ -2,6 +2,7 @@ const express = require("express");
 const cors = require("cors");
 const conexion = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
+const { google } = require("googleapis");
 
 const app = express();
 
@@ -28,7 +29,6 @@ app.get("/usuarios", (req, res) => {
         error: error.message,
       });
     }
-
     res.json(resultados);
   });
 });
@@ -47,8 +47,66 @@ app.get("/contactos", (req, res) => {
         error: error.message,
       });
     }
-
     res.json(resultados);
+  });
+});
+
+app.post("/contactos", async (req, res) => {
+  const { nombre_completo, correo, telefono, mensaje } = req.body;
+
+  // Validaciones de campos vacíos
+  if (!nombre_completo || !correo || !telefono || !mensaje) {
+    return res.status(400).json({ mensaje: "Todos los campos son obligatorios" });
+  }
+
+  // Validación de nombre (solo letras y espacios)
+  const regexNombre = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
+  if (!regexNombre.test(nombre_completo)) {
+    return res.status(400).json({ mensaje: "El nombre no debe contener números ni caracteres especiales" });
+  }
+
+  // Validación de correo
+  const regexCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!regexCorreo.test(correo)) {
+    return res.status(400).json({ mensaje: "Por favor ingresa un correo válido" });
+  }
+
+  // Validación de teléfono (solo números)
+  const regexTelefono = /^\d+$/;
+  if (!regexTelefono.test(telefono)) {
+    return res.status(400).json({ mensaje: "El teléfono solo debe contener números" });
+  }
+
+  const sql = "INSERT INTO contactos (nombre_completo, correo, telefono, mensaje) VALUES (?, ?, ?, ?)";
+  
+  conexion.query(sql, [nombre_completo, correo, telefono, mensaje], async (error, resultado) => {
+    if (error) {
+      return res.status(500).json({ mensaje: "Error al guardar en BD", error: error.message });
+    }
+
+    try {
+      const auth = new google.auth.GoogleAuth({
+        keyFile: "credenciales.json",
+        scopes: "https://www.googleapis.com/auth/spreadsheets",
+      });
+      const client = await auth.getClient();
+      const googleSheets = google.sheets({ version: "v4", auth: client });
+      const spreadsheetId = "1snUZscxU-C9nH0femH7w20ckvHPGoR1mgjFWhRqv_Ow";
+
+      await googleSheets.spreadsheets.values.append({
+        auth,
+        spreadsheetId,
+        range: "Hoja 1!A:D",
+        valueInputOption: "USER_ENTERED",
+        resource: {
+          values: [[nombre_completo, correo, telefono, mensaje]],
+        },
+      });
+
+      res.status(201).json({ mensaje: "Mensaje enviado y guardado correctamente" });
+    } catch (sheetError) {
+      res.status(201).json({ mensaje: "Guardado en base de datos, pero hubo un error en Sheets" });
+    }
   });
 });
 
@@ -76,7 +134,6 @@ app.get("/envios", (req, res) => {
         error: error.message,
       });
     }
-
     res.json(resultados);
   });
 });
@@ -101,7 +158,6 @@ app.put("/usuarios/:id", (req, res) => {
           error: error.message,
         });
       }
-
       res.json({
         mensaje: "Usuario actualizado correctamente",
         resultado,
@@ -130,7 +186,6 @@ app.put("/envios/:id", (req, res) => {
           error: error.message,
         });
       }
-
       res.json({
         mensaje: "Envío actualizado correctamente",
         resultado,
@@ -151,7 +206,6 @@ app.delete("/usuarios/:id", (req, res) => {
         error: error.message,
       });
     }
-
     res.json({
       mensaje: "Usuario eliminado correctamente",
       resultado,
@@ -171,7 +225,6 @@ app.delete("/envios/:id", (req, res) => {
         error: error.message,
       });
     }
-
     res.json({
       mensaje: "Envío eliminado correctamente",
       resultado,
@@ -202,7 +255,6 @@ app.get("/envios/usuario/:usuarioId", (req, res) => {
         error: error.message,
       });
     }
-
     res.json(resultados);
   });
 });
@@ -234,7 +286,6 @@ app.post("/envios", (req, res) => {
           error: error.message,
         });
       }
-
       res.status(201).json({
         mensaje: "Envío creado correctamente",
         id: resultado.insertId,

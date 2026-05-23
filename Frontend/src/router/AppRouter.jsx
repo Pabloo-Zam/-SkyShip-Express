@@ -7,6 +7,7 @@ import NuevoEnvio from "../pages/NuevoEnvio";
 import DashboardAdmin from "../pages/DashboardAdmin";
 import NoEncontrado from "../pages/NoEncontrado";
 import RutaProtegida from "../components/layout/RutaProtegida";
+import Contacto from "../pages/Contacto";
 
 function AppRouter() {
   return (
@@ -15,6 +16,7 @@ function AppRouter() {
         <Route path="/" element={<Login />} />
         <Route path="/inicio" element={<Inicio />} />
         <Route path="/registro" element={<Registro />} />
+        <Route path="/contacto" element={<Contacto />} />
 
         <Route
           path="/mis-envios"
