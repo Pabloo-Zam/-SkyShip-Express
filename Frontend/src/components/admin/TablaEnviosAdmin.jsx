@@ -3,8 +3,10 @@ import { useState } from "react";
 function TablaEnviosAdmin({ envios = [], onActualizar, onEliminar }) {
   const [editandoId, setEditandoId] = useState(null);
   const [formulario, setFormulario] = useState({
+    origen: "",
     destino: "",
     descripcion: "",
+    peso_kg: "",
     estado: "pendiente",
     costo_estimado: "",
   });
@@ -12,18 +14,22 @@ function TablaEnviosAdmin({ envios = [], onActualizar, onEliminar }) {
   const iniciarEdicion = (envio) => {
     setEditandoId(envio.id);
     setFormulario({
-      destino: envio.destino,
+      origen: envio.origen || "",
+      destino: envio.destino || "",
       descripcion: envio.descripcion || "",
-      estado: envio.estado,
-      costo_estimado: envio.costo_estimado,
+      peso_kg: envio.peso_kg || "",
+      estado: envio.estado || "pendiente",
+      costo_estimado: envio.costo_estimado || "",
     });
   };
 
   const cancelarEdicion = () => {
     setEditandoId(null);
     setFormulario({
+      origen: "",
       destino: "",
       descripcion: "",
+      peso_kg: "",
       estado: "pendiente",
       costo_estimado: "",
     });
@@ -46,16 +52,19 @@ function TablaEnviosAdmin({ envios = [], onActualizar, onEliminar }) {
       <h2>Envíos</h2>
       <table>
         <thead>
-          <tr>
-            <th>ID</th>
-            <th>Guía</th>
-            <th>Cliente</th>
-            <th>Destino</th>
-            <th>Estado</th>
-            <th>Costo</th>
-            <th>Acción</th>
-          </tr>
-        </thead>
+  <tr>
+    <th>ID</th>
+    <th>Guía</th>
+    <th>Cliente</th>
+    <th>Origen</th>
+    <th>Destino</th>
+    <th className="columna-descripcion">Descripción</th>
+    <th>Peso (KG)</th>
+    <th>Estado</th>
+    <th>Costo</th>
+    <th className="columna-accion">Acción</th>
+  </tr>
+</thead>
         <tbody>
           {envios.map((envio) => (
             <tr key={envio.id}>
@@ -65,12 +74,15 @@ function TablaEnviosAdmin({ envios = [], onActualizar, onEliminar }) {
 
               <td>
                 {editandoId === envio.id ? (
-                  <input
-                    type="text"
-                    name="destino"
-                    value={formulario.destino}
-                    onChange={manejarCambio}
-                  />
+                  <input type="text" name="origen" value={formulario.origen} onChange={manejarCambio} />
+                ) : (
+                  envio.origen
+                )}
+              </td>
+
+              <td>
+                {editandoId === envio.id ? (
+                  <input type="text" name="destino" value={formulario.destino} onChange={manejarCambio} />
                 ) : (
                   envio.destino
                 )}
@@ -78,11 +90,23 @@ function TablaEnviosAdmin({ envios = [], onActualizar, onEliminar }) {
 
               <td>
                 {editandoId === envio.id ? (
-                  <select
-                    name="estado"
-                    value={formulario.estado}
-                    onChange={manejarCambio}
-                  >
+                  <input type="text" name="descripcion" value={formulario.descripcion} onChange={manejarCambio} />
+                ) : (
+                  envio.descripcion
+                )}
+              </td>
+
+              <td>
+                {editandoId === envio.id ? (
+                  <input type="number" name="peso_kg" value={formulario.peso_kg} onChange={manejarCambio} />
+                ) : (
+                  envio.peso_kg
+                )}
+              </td>
+
+              <td>
+                {editandoId === envio.id ? (
+                  <select name="estado" value={formulario.estado} onChange={manejarCambio}>
                     <option value="pendiente">pendiente</option>
                     <option value="en_transito">en_transito</option>
                     <option value="entregado">entregado</option>
@@ -92,18 +116,7 @@ function TablaEnviosAdmin({ envios = [], onActualizar, onEliminar }) {
                 )}
               </td>
 
-              <td>
-                {editandoId === envio.id ? (
-                  <input
-                    type="number"
-                    name="costo_estimado"
-                    value={formulario.costo_estimado}
-                    onChange={manejarCambio}
-                  />
-                ) : (
-                  `Q${Number(envio.costo_estimado).toFixed(2)}`
-                )}
-              </td>
+              <td>Q{Number(envio.costo_estimado).toFixed(2)}</td>
 
               <td>
                 <div className="acciones-inline">

@@ -3,7 +3,6 @@ import GraficasDashboard from "../components/admin/GraficasDashboard";
 import BarraNavegacion from "../components/layout/BarraNavegacion";
 import PiePagina from "../components/layout/PiePagina";
 import ResumenDashboard from "../components/admin/ResumenDashboard";
-
 import TablaUsuarios from "../components/admin/TablaUsuarios";
 import TablaEnviosAdmin from "../components/admin/TablaEnviosAdmin";
 import {
@@ -23,25 +22,6 @@ function DashboardAdmin() {
   const [modalTitulo, setModalTitulo] = useState("");
   const [modalMensaje, setModalMensaje] = useState("");
 
-  const cargarDatos = async () => {
-    try {
-      const usuariosData = await obtenerUsuarios();
-      const enviosData = await obtenerEnviosAdmin();
-
-      setUsuarios(Array.isArray(usuariosData) ? usuariosData : []);
-      setEnvios(Array.isArray(enviosData) ? enviosData : []);
-    } catch (error) {
-      console.error("Error al cargar datos del panel admin:", error);
-      setUsuarios([]);
-      setEnvios([]);
-      abrirModal("error", "Error", "No se pudieron cargar los datos del panel administrativo.");
-    }
-  };
-
-  useEffect(() => {
-    cargarDatos();
-  }, []);
-
   const abrirModal = (tipo, titulo, mensaje) => {
     setModalTipo(tipo);
     setModalTitulo(titulo);
@@ -54,6 +34,29 @@ function DashboardAdmin() {
     setModalTitulo("");
     setModalMensaje("");
   };
+
+  const cargarDatos = async () => {
+    try {
+      const usuariosData = await obtenerUsuarios();
+      const enviosData = await obtenerEnviosAdmin();
+
+      setUsuarios(Array.isArray(usuariosData) ? usuariosData : []);
+      setEnvios(Array.isArray(enviosData) ? enviosData : []);
+    } catch (error) {
+      console.error("Error al cargar datos del panel admin:", error);
+      setUsuarios([]);
+      setEnvios([]);
+      abrirModal(
+        "error",
+        "Error",
+        "No se pudieron cargar los datos del panel administrativo."
+      );
+    }
+  };
+
+  useEffect(() => {
+    cargarDatos();
+  }, []);
 
   const guardarUsuario = async (id, datos) => {
     try {
@@ -110,7 +113,11 @@ function DashboardAdmin() {
           <div className={`modal-mensaje ${modalTipo}`}>
             <h3>{modalTitulo}</h3>
             <p>{modalMensaje}</p>
-            <button type="button" className="boton-principal" onClick={cerrarModal}>
+            <button
+              type="button"
+              className="boton-principal"
+              onClick={cerrarModal}
+            >
               Aceptar
             </button>
           </div>
@@ -118,11 +125,12 @@ function DashboardAdmin() {
       )}
 
       <main className="seccion">
-        <div className="contenedor">
+        <div className="contenedor contenedor-admin-amplio">
           <h1>Panel administrativo</h1>
 
           <ResumenDashboard usuarios={usuarios} envios={envios} />
           <GraficasDashboard envios={envios} />
+
           <TablaUsuarios
             usuarios={usuarios}
             onActualizar={guardarUsuario}
@@ -136,6 +144,7 @@ function DashboardAdmin() {
           />
         </div>
       </main>
+
       <PiePagina />
     </>
   );

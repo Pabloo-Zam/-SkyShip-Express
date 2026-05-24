@@ -6,7 +6,9 @@ function TablaEnvios({ envios = [] }) {
         <thead>
           <tr>
             <th>Código de guía</th>
+            <th>Origen</th>
             <th>Destino</th>
+            <th>Peso (KG)</th>
             <th>Fecha de creación</th>
             <th>Estado</th>
             <th>Costo estimado</th>
@@ -17,7 +19,9 @@ function TablaEnvios({ envios = [] }) {
             envios.map((envio) => (
               <tr key={envio.id}>
                 <td>{envio.codigo_guia}</td>
+                <td>{envio.origen}</td>
                 <td>{envio.destino}</td>
+                <td>{envio.peso_kg}</td>
                 <td>{new Date(envio.fecha_creacion).toLocaleDateString()}</td>
                 <td>{envio.estado}</td>
                 <td>Q{Number(envio.costo_estimado).toFixed(2)}</td>
@@ -25,7 +29,7 @@ function TablaEnvios({ envios = [] }) {
             ))
           ) : (
             <tr>
-              <td colSpan="5">No tienes envíos registrados.</td>
+              <td colSpan="7">No tienes envíos registrados.</td>
             </tr>
           )}
         </tbody>

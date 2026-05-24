@@ -51,7 +51,7 @@ function GraficasDashboard({ envios = [] }) {
       ? [...datosPorEstado].sort((a, b) => b.cantidad - a.cantidad)[0]
       : null;
 
-  const colores = ["#1d4ed8", "#16a34a", "#f59e0b", "#dc2626", "#7c3aed", "#0891b2"];
+  const colores = ["#2563eb", "#f59e0b"];
 
   return (
     <section className="panel-desplegable">
@@ -77,13 +77,29 @@ function GraficasDashboard({ envios = [] }) {
         <div className="grid-graficas-admin">
           <div className="tarjeta-admin grafica-admin">
             <h3>Envíos por región</h3>
-            <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={datosPorRegion}>
+            <ResponsiveContainer width="100%" height={360}>
+              <BarChart
+                data={datosPorRegion}
+                margin={{ top: 20, right: 20, left: 10, bottom: 70 }}
+              >
                 <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="region" />
+                <XAxis
+                  dataKey="region"
+                  interval={0}
+                  angle={-20}
+                  textAnchor="end"
+                  height={70}
+                />
                 <YAxis allowDecimals={false} />
                 <Tooltip />
-                <Bar dataKey="cantidad" radius={[8, 8, 0, 0]} />
+                <Bar dataKey="cantidad" radius={[8, 8, 0, 0]}>
+                  {datosPorRegion.map((entry, index) => (
+                    <Cell
+                      key={entry.region}
+                      fill={colores[index % colores.length]}
+                    />
+                  ))}
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -100,7 +116,10 @@ function GraficasDashboard({ envios = [] }) {
                   label
                 >
                   {datosPorEstado.map((entry, index) => (
-                    <Cell key={entry.estado} fill={colores[index % colores.length]} />
+                    <Cell
+                      key={entry.estado}
+                      fill={colores[index % colores.length]}
+                    />
                   ))}
                 </Pie>
                 <Tooltip />

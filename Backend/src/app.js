@@ -2,12 +2,26 @@ const express = require("express");
 const cors = require("cors");
 const conexion = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
-const { google } = require("googleapis");
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
+
+function calcularCotizacion(destino, pesoKg) {
+  const destinoNormalizado = destino.trim().toLowerCase();
+  const peso = Number(pesoKg);
+
+  if (destinoNormalizado === "guatemala") {
+    return 25 + peso * 4;
+  }
+
+  if (destinoNormalizado === "escuintla") {
+    return 35 + peso * 5;
+  }
+
+  return 45 + peso * 6;
+}
 
 app.get("/", (req, res) => {
   res.json({ mensaje: "API de SkyShip Express funcionando correctamente" });
@@ -51,63 +65,56 @@ app.get("/contactos", (req, res) => {
   });
 });
 
-app.post("/contactos", async (req, res) => {
+app.post("/contactos", (req, res) => {
   const { nombre_completo, correo, telefono, mensaje } = req.body;
 
-  // Validaciones de campos vacíos
   if (!nombre_completo || !correo || !telefono || !mensaje) {
-    return res.status(400).json({ mensaje: "Todos los campos son obligatorios" });
+    return res.status(400).json({
+      mensaje: "Todos los campos son obligatorios",
+    });
   }
 
-  // Validación de nombre (solo letras y espacios)
   const regexNombre = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/;
   if (!regexNombre.test(nombre_completo)) {
-    return res.status(400).json({ mensaje: "El nombre no debe contener números ni caracteres especiales" });
+    return res.status(400).json({
+      mensaje: "El nombre solo debe contener letras y espacios",
+    });
   }
 
-  // Validación de correo
-  const regexCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const regexCorreo = /^[^\s@]+@[^\s@]+\.com$/;
   if (!regexCorreo.test(correo)) {
-    return res.status(400).json({ mensaje: "Por favor ingresa un correo válido" });
+    return res.status(400).json({
+      mensaje: "El correo debe tener un formato válido y terminar en .com",
+    });
   }
 
-  // Validación de teléfono (solo números)
   const regexTelefono = /^\d+$/;
   if (!regexTelefono.test(telefono)) {
-    return res.status(400).json({ mensaje: "El teléfono solo debe contener números" });
+    return res.status(400).json({
+      mensaje: "El teléfono solo debe contener números",
+    });
   }
 
-  const sql = "INSERT INTO contactos (nombre_completo, correo, telefono, mensaje) VALUES (?, ?, ?, ?)";
-  
-  conexion.query(sql, [nombre_completo, correo, telefono, mensaje], async (error, resultado) => {
-    if (error) {
-      return res.status(500).json({ mensaje: "Error al guardar en BD", error: error.message });
-    }
+  const sql =
+    "INSERT INTO contactos (nombre_completo, correo, telefono, mensaje) VALUES (?, ?, ?, ?)";
 
-    try {
-      const auth = new google.auth.GoogleAuth({
-        keyFile: "credenciales.json",
-        scopes: "https://www.googleapis.com/auth/spreadsheets",
+  conexion.query(
+    sql,
+    [nombre_completo, correo, telefono, mensaje],
+    (error, resultado) => {
+      if (error) {
+        return res.status(500).json({
+          mensaje: "Error al guardar contacto",
+          error: error.message,
+        });
+      }
+
+      res.status(201).json({
+        mensaje: "Mensaje enviado correctamente",
+        resultado,
       });
-      const client = await auth.getClient();
-      const googleSheets = google.sheets({ version: "v4", auth: client });
-      const spreadsheetId = "1snUZscxU-C9nH0femH7w20ckvHPGoR1mgjFWhRqv_Ow";
-
-      await googleSheets.spreadsheets.values.append({
-        auth,
-        spreadsheetId,
-        range: "Hoja 1!A:D",
-        valueInputOption: "USER_ENTERED",
-        resource: {
-          values: [[nombre_completo, correo, telefono, mensaje]],
-        },
-      });
-
-      res.status(201).json({ mensaje: "Mensaje enviado y guardado correctamente" });
-    } catch (sheetError) {
-      res.status(201).json({ mensaje: "Guardado en base de datos, pero hubo un error en Sheets" });
     }
-  });
+  );
 });
 
 app.get("/envios", (req, res) => {
@@ -117,8 +124,10 @@ app.get("/envios", (req, res) => {
       e.codigo_guia,
       e.usuario_id,
       u.nombre_completo,
+      e.origen,
       e.destino,
       e.descripcion,
+      e.peso_kg,
       e.estado,
       e.costo_estimado,
       e.fecha_creacion
@@ -168,17 +177,32 @@ app.put("/usuarios/:id", (req, res) => {
 
 app.put("/envios/:id", (req, res) => {
   const { id } = req.params;
-  const { destino, descripcion, estado, costo_estimado } = req.body;
+  const { origen, destino, descripcion, peso_kg, estado } = req.body;
+
+  if (!origen || !destino || !descripcion || !peso_kg || !estado) {
+    return res.status(400).json({
+      mensaje: "Todos los campos del envío son obligatorios",
+    });
+  }
+
+  const peso = Number(peso_kg);
+  if (Number.isNaN(peso) || peso <= 0) {
+    return res.status(400).json({
+      mensaje: "El peso debe ser un número mayor a 0",
+    });
+  }
+
+  const costo_estimado = calcularCotizacion(destino, peso);
 
   const sql = `
     UPDATE envios
-    SET destino = ?, descripcion = ?, estado = ?, costo_estimado = ?
+    SET origen = ?, destino = ?, descripcion = ?, peso_kg = ?, estado = ?, costo_estimado = ?
     WHERE id = ?
   `;
 
   conexion.query(
     sql,
-    [destino, descripcion, estado, costo_estimado, id],
+    [origen, destino, descripcion, peso, estado, costo_estimado, id],
     (error, resultado) => {
       if (error) {
         return res.status(500).json({
@@ -239,7 +263,10 @@ app.get("/envios/usuario/:usuarioId", (req, res) => {
     SELECT 
       id,
       codigo_guia,
+      origen,
       destino,
+      descripcion,
+      peso_kg,
       fecha_creacion,
       estado,
       costo_estimado
@@ -259,26 +286,65 @@ app.get("/envios/usuario/:usuarioId", (req, res) => {
   });
 });
 
-app.post("/envios", (req, res) => {
-  const { usuario_id, destino, descripcion, costo_estimado } = req.body;
+app.post("/envios/cotizar", (req, res) => {
+  const { destino, peso_kg } = req.body;
 
-  if (!usuario_id || !destino || !descripcion || !costo_estimado) {
+  if (!destino || !peso_kg) {
+    return res.status(400).json({
+      mensaje: "Destino y peso son obligatorios",
+    });
+  }
+
+  const peso = Number(peso_kg);
+  if (Number.isNaN(peso) || peso <= 0) {
+    return res.status(400).json({
+      mensaje: "El peso debe ser un número mayor a 0",
+    });
+  }
+
+  const cotizacion = calcularCotizacion(destino, peso);
+
+  res.json({
+    destino,
+    peso_kg: peso,
+    costo_estimado: cotizacion,
+  });
+});
+
+app.post("/envios", (req, res) => {
+  const { usuario_id, origen, destino, descripcion, peso_kg, aceptar_cotizacion } = req.body;
+
+  if (!usuario_id || !origen || !destino || !descripcion || !peso_kg) {
     return res.status(400).json({
       mensaje: "Todos los campos son obligatorios",
     });
   }
 
+  const peso = Number(peso_kg);
+  if (Number.isNaN(peso) || peso <= 0) {
+    return res.status(400).json({
+      mensaje: "El peso debe ser un número mayor a 0",
+    });
+  }
+
+  if (!aceptar_cotizacion) {
+    return res.status(400).json({
+      mensaje: "Debes aceptar la cotización para registrar el envío",
+    });
+  }
+
   const codigo_guia = `SKY-${Date.now()}`;
   const estado = "pendiente";
+  const costo_estimado = calcularCotizacion(destino, peso);
 
   const sql = `
-    INSERT INTO envios (codigo_guia, usuario_id, destino, descripcion, estado, costo_estimado)
-    VALUES (?, ?, ?, ?, ?, ?)
+    INSERT INTO envios (codigo_guia, usuario_id, origen, destino, descripcion, peso_kg, estado, costo_estimado)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `;
 
   conexion.query(
     sql,
-    [codigo_guia, usuario_id, destino, descripcion, estado, costo_estimado],
+    [codigo_guia, usuario_id, origen, destino, descripcion, peso, estado, costo_estimado],
     (error, resultado) => {
       if (error) {
         return res.status(500).json({
@@ -286,10 +352,12 @@ app.post("/envios", (req, res) => {
           error: error.message,
         });
       }
+
       res.status(201).json({
         mensaje: "Envío creado correctamente",
         id: resultado.insertId,
         codigo_guia,
+        costo_estimado,
       });
     }
   );

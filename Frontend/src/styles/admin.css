@@ -199,3 +199,92 @@
 .grafica-admin {
   min-height: 380px;
 }
+
+.contenedor-admin-amplio {
+  max-width: 1500px;
+  width: 95%;
+  margin: 0 auto;
+}
+
+.tabla-admin {
+  margin-top: 2rem;
+  background-color: white;
+  padding: 1.5rem;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  overflow-x: visible;
+}
+
+.tabla-admin table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+
+.tabla-admin th,
+.tabla-admin td {
+  padding: 0.9rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+  vertical-align: middle;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.tabla-admin th {
+  color: #0f172a;
+  font-weight: 700;
+}
+
+.tabla-admin td {
+  color: #1f2937;
+}
+
+.tabla-admin input,
+.tabla-admin select,
+.tabla-admin textarea {
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.acciones-inline {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.acciones-inline button {
+  min-width: 95px;
+}
+
+.boton-eliminar {
+  background-color: #dc2626;
+  color: white;
+  border: none;
+  padding: 0.7rem 1rem;
+  border-radius: 10px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.boton-eliminar:hover {
+  background-color: #b91c1c;
+}
+
+.columna-descripcion {
+  min-width: 220px;
+}
+
+.columna-accion {
+  min-width: 230px;
+}
+
+@media (max-width: 1200px) {
+  .tabla-admin {
+    overflow-x: auto;
+  }
+}

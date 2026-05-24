@@ -7,6 +7,11 @@ export async function obtenerEnviosPorUsuario(usuarioId) {
   return response.data;
 }
 
+export async function cotizarEnvio(datos) {
+  const response = await axios.post(`${API_URL}/envios/cotizar`, datos);
+  return response.data;
+}
+
 export async function crearEnvio(datos) {
   const response = await axios.post(`${API_URL}/envios`, datos);
   return response.data;
