@@ -40,38 +40,7 @@ El sistema implementa un flujo de datos controlado donde las peticiones HTTP com
 ---
 
 ## 3. Cómo Ejecutar el Proyecto
-
-### Requisitos Previos
-* Node.js instalado (Versión 18 LTS o superior).
-* Servidor local de bases de datos activo (XAMPP con módulos Apache y MySQL encendidos).
-
-### Paso 1: Configuración de la Base de Datos
-1. Iniciar los servicios de Apache y MySQL desde el panel de control de XAMPP.
-2. Acceder al administrador gráfico en http://localhost/phpmyadmin.
-3. Crear una nueva base de datos con el nombre exacto: skyship_express_db.
-4. Importar primero el archivo esquema.sql para crear la estructura de tablas.
-5. Importar luego el archivo semilla.sql para poblar la base de datos con los registros y usuarios de prueba.
-
-### Paso 2: Configuración del Backend
-1. Abrir la terminal y posicionarse en la carpeta /Backend.
-2. Instalar los módulos del servidor ejecutando:
-   npm install
-3. Verificar la existencia del archivo .env en la raíz de la carpeta /Backend con los siguientes parámetros de conexión:
-   PORT=4000
-   DB_HOST=localhost
-   DB_USER=root
-   DB_PASSWORD=
-   DB_NAME=skyship_express_db
-4. Iniciar el servidor de desarrollo:
-   npm run dev
-
-### Paso 3: Configuración del Frontend
-1. Abrir una nueva pestaña en la terminal y posicionarse en la carpeta /Frontend.
-2. Instalar las dependencias de la interfaz ejecutando:
-   npm install
-3. Levantar el entorno local de Vite:
-   npm run dev
-4. Abrir el navegador web e ingresar a la dirección local provista por la consola (generalmente http://localhost:5173).
+Abrir en el navegador el enlace https://skyshipapp.click/inicio
 
 ---
 
